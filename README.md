@@ -59,7 +59,7 @@ A análise detalhada está no [notebook](analise_trafego_pedagio_2025.ipynb).
 
 ## Dados
 
-Arquivo `volume-trafego-praca-pedagio-2025_mensal_consolidado.csv`, separador `;` e codificação Latin-1. A origem é a ANTT, Agência Nacional de Transportes Terrestres ([portal de dados abertos](https://dados.antt.gov.br)).
+Arquivo `volume-trafego-praca-pedagio-2025_mensal_consolidado.csv`, separador `;` e codificação Latin-1. A origem é a ANTT, Agência Nacional de Transportes Terrestres ([site oficial](https://www.gov.br/antt/pt-br)).
 
 | Coluna | Descrição |
 |---|---|
