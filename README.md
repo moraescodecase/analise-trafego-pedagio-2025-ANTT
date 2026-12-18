@@ -16,6 +16,8 @@ Análise exploratória do volume de veículos nas praças de pedágio das conces
 - Quais concessionárias concentram o maior volume de veículos?
 - Qual é a participação de cada tipo de cobrança?
 - Que tipos de veículo mais circulam e como o volume varia no ano?
+- Cada tipo de veículo paga do mesmo jeito?
+- Ter mais praças significa ter mais tráfego?
 
 ## Principais resultados
 
@@ -43,13 +45,25 @@ No total, **julho** teve o maior volume (77,0 milhões) e **junho**, o menor (65
 
 ![Volume mensal em 2025](docs/volume_mensal.png)
 
+### Cobrança por tipo de veículo
+
+**83,2%** das passagens de veículos comerciais usam cobrança automática, contra **51,5%** nos veículos de passeio.
+
+![Cobrança por tipo de veículo](docs/cobranca_por_veiculo.png)
+
+### Volume por praça
+
+Entre as 22 concessionárias com o ano completo, a relação entre número de praças físicas e volume é fraca (correlação de 0,35). A **Ecovias Ponte**, com uma única praça, registra mais de 7 vezes o volume por praça da concessionária mediana.
+
+![Praças físicas e volume](docs/volume_por_praca.png)
+
 ## Etapas da análise
 
 ```mermaid
 flowchart LR
     A[CSV da ANTT] --> B[Carga com<br/>tratamento de erros]
     B --> C[Validação<br/>e qualidade]
-    C --> D[4 análises<br/>com gráficos]
+    C --> D[6 análises<br/>com gráficos]
     D --> E[Conclusões e<br/>limitações]
 ```
 

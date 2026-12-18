@@ -110,11 +110,104 @@ def mensal(df: pd.DataFrame):
     return fig
 
 
+def cobranca_por_veiculo_tabela(df: pd.DataFrame) -> pd.DataFrame:
+    """Participação (%) de cada tipo de cobrança dentro de cada tipo de veículo."""
+    tabela = df.pivot_table(index="tipo_de_veiculo", columns="tipo_cobranca",
+                            values="volume_total", aggfunc="sum", fill_value=0)
+    tabela = tabela.div(tabela.sum(axis=1), axis=0) * 100
+    ordem = tabela.sum(axis=0).index.tolist()
+    automatica = next(c for c in ordem if c.startswith("Autom"))
+    manual = next(c for c in ordem if c.startswith("Manual"))
+    outras = [c for c in ordem if c not in (automatica, manual)]
+    return tabela[[automatica, manual, *outras]].sort_values(automatica, ascending=False)
+
+
+def cobranca_por_veiculo(df: pd.DataFrame):
+    """Barras 100% empilhadas: como cada tipo de veículo paga o pedágio."""
+    tabela = cobranca_por_veiculo_tabela(df)
+    cores = [AZUL, CINZA, "#6f6e69"]
+    fig, ax = plt.subplots(figsize=(9, 3.6), layout="constrained")
+    base = pd.Series(0.0, index=tabela.index)
+    for cor, coluna in zip(cores, tabela.columns):
+        valores = tabela[coluna]
+        ax.barh(tabela.index, valores, left=base, color=cor, height=0.62,
+                edgecolor="white", linewidth=1.5, label=ROTULOS.get(coluna, coluna))
+        for i, (v, inicio) in enumerate(zip(valores, base)):
+            if v >= 8:
+                ax.text(inicio + v / 2, i, f"{br(v, 2 if 99.9 < v < 100 else 1)}%", ha="center", va="center", fontsize=10,
+                        color="white" if cor != CINZA else TINTA)
+        base += valores
+    ax.invert_yaxis()
+    ax.set_xlim(0, 100)
+    ax.xaxis.set_visible(False)
+    ax.tick_params(axis="y", length=0, labelsize=10)
+    ax.spines[["top", "right", "bottom", "left"]].set_visible(False)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 0.02), ncols=3, frameon=False, fontsize=9.5)
+    _titulos(fig, "Veículos comerciais usam muito mais a cobrança automática",
+             "Participação de cada tipo de cobrança nas passagens de cada tipo de veículo")
+    return fig
+
+
+def volume_por_praca_tabela(df: pd.DataFrame) -> pd.DataFrame:
+    """Praças físicas e volume das concessionárias com 12 meses de dados.
+
+    Os registros de free flow são excluídos: cada combinação de pórticos aparece como
+    uma "praça" diferente, o que inflaria a contagem.
+    """
+    meses = meses_por_concessionaria(df)
+    completas = meses[meses == 12].index
+    free_flow = df["praca"].str.contains("free flow", case=False)
+    base = df[df["concessionaria"].isin(completas) & ~free_flow]
+    tabela = base.groupby("concessionaria").agg(pracas=("praca", "nunique"),
+                                                volume=("volume_total", "sum"))
+    tabela["volume_mi"] = tabela["volume"] / 1e6
+    tabela["mi_por_praca"] = tabela["volume_mi"] / tabela["pracas"]
+    return tabela[["pracas", "volume_mi", "mi_por_praca"]].sort_values("mi_por_praca", ascending=False)
+
+
+def pracas(df: pd.DataFrame):
+    """Dispersão entre número de praças físicas e volume anual."""
+    tabela = volume_por_praca_tabela(df)
+    mediana = tabela["mi_por_praca"].median()
+    fig, ax = plt.subplots(figsize=(9, 5.6), layout="constrained")
+    limite_x = tabela["pracas"].max() + 1
+    limite_y = tabela["volume_mi"].max() * 1.12
+    ax.plot([0, limite_x], [0, mediana * limite_x], color=CINZA, linewidth=1.2, linestyle="--")
+    ax.text(limite_x, mediana * limite_x + 1.5, f"mediana: {br(mediana)} mi por praça",
+            ha="right", va="bottom", fontsize=9, color=TINTA_SUAVE)
+    acima = tabela["mi_por_praca"] > mediana
+    ax.scatter(tabela.loc[acima, "pracas"], tabela.loc[acima, "volume_mi"], s=64, color=AZUL,
+               edgecolor="white", label="acima da mediana", zorder=3)
+    ax.scatter(tabela.loc[~acima, "pracas"], tabela.loc[~acima, "volume_mi"], s=64, color=CINZA,
+               edgecolor="white", label="na mediana ou abaixo", zorder=3)
+    for nome in ["ECOVIAS PONTE", "AUTOPISTA LITORAL SUL", "RIOSP", "VIA SUL", "VIA BRASIL"]:
+        if nome in tabela.index:
+            linha = tabela.loc[nome]
+            esquerda = nome == "RIOSP"
+            ax.annotate(nome.title().replace("Riosp", "RIOSP"), (linha["pracas"], linha["volume_mi"]),
+                        xytext=(-8 if esquerda else 8, 0), textcoords="offset points",
+                        ha="right" if esquerda else "left", va="center", fontsize=9, color=TINTA)
+    ax.set_xlim(0, limite_x)
+    ax.set_ylim(0, limite_y)
+    ax.set_xlabel("Praças físicas", color=TINTA_SUAVE)
+    ax.set_ylabel("Milhões de passagens em 2025", color=TINTA_SUAVE)
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.spines[["left", "bottom"]].set_color(CINZA)
+    ax.tick_params(length=0)
+    ax.legend(loc="upper left", frameon=False, fontsize=9.5)
+    correlacao = tabela["pracas"].corr(tabela["volume_mi"])
+    _titulos(fig, "Ter mais praças não garante mais tráfego",
+             f"{len(tabela)} concessionárias com 12 meses de dados. Correlação de {br(correlacao, 2)}.",
+             FONTE + "\nRegistros de free flow excluídos.")
+    return fig
+
+
 def main() -> None:
     plt.switch_backend("Agg")
     df = carregar()
     for nome, funcao in [("top_concessionarias", concessionarias), ("tipo_cobranca", cobranca),
-                         ("tipo_veiculo", veiculos), ("volume_mensal", mensal)]:
+                         ("tipo_veiculo", veiculos), ("volume_mensal", mensal),
+                         ("cobranca_por_veiculo", cobranca_por_veiculo), ("volume_por_praca", pracas)]:
         fig = funcao(df)
         fig.savefig(SAIDA / f"{nome}.png", dpi=170, facecolor="white")
         plt.close(fig)
