@@ -47,19 +47,17 @@ Veículos de **passeio** são 64,8% do volume, e os comerciais, 33,2%.
 
 ```mermaid
 flowchart LR
-    A[CSV da ANTT] --> B[Carregamento<br/>com tratamento de erros]
-    B --> C[Validação<br/>de colunas]
-    C --> D[Qualidade<br/>e duplicatas]
-    D --> E[Granularidade]
-    E --> F[Tratamento<br/>de datas]
-    F --> G[Visualização]
+    A[CSV da ANTT] --> B[Carga com<br/>tratamento de erros]
+    B --> C[Validação<br/>e qualidade]
+    C --> D[4 análises<br/>com gráficos]
+    D --> E[Conclusões e<br/>limitações]
 ```
 
 A análise detalhada está no [notebook](analise_trafego_pedagio_2025.ipynb).
 
 ## Dados
 
-Arquivo `volume-trafego-praca-pedagio-2025_mensal_consolidado.csv`, separador `;` e codificação Latin-1. A origem é a ANTT, Agência Nacional de Transportes Terrestres ([site oficial](https://www.gov.br/antt/pt-br)).
+Arquivo `volume-trafego-praca-pedagio-2025_mensal_consolidado.csv`, separador `;` e codificação Latin-1. A origem é a ANTT, Agência Nacional de Transportes Terrestres ([conjunto de dados no portal de dados abertos](https://dados.antt.gov.br/dataset/volume-trafego-praca-pedagio)).
 
 | Coluna | Descrição |
 |---|---|
@@ -81,7 +79,7 @@ git clone https://github.com/moraescodecase/analise-trafego-pedagio-2025-ANTT.gi
 cd analise-trafego-pedagio-2025-ANTT
 python -m venv .venv
 .venv\Scripts\activate          # no Linux/macOS: source .venv/bin/activate
-pip install pandas matplotlib seaborn jupyter
+pip install -r requirements.txt
 jupyter notebook analise_trafego_pedagio_2025.ipynb
 ```
 
