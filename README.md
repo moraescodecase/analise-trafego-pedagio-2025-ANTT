@@ -39,7 +39,7 @@ Veículos de **passeio** são 64,8% do volume, e os comerciais, 33,2%.
 
 ### Evolução mensal
 
-**Julho** teve o maior volume (77,0 milhões) e **junho**, o menor (65,7 milhões).
+No total, **julho** teve o maior volume (77,0 milhões) e **junho**, o menor (65,7 milhões). Mas 11 das 33 concessionárias não têm os 12 meses. Nas 22 com o ano completo, o maior volume é o de **janeiro** (65,5 milhões) e o menor, o de **fevereiro** (55,1 milhões).
 
 ![Volume mensal em 2025](docs/volume_mensal.png)
 
